@@ -1,0 +1,11 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Protection state machine. Host-agnostic and fully testable with fakes. -->
+  <ItemGroup>
+    <ProjectReference Include="..\KillSwitch.Wfp\KillSwitch.Wfp.csproj" />
+    <ProjectReference Include="..\KillSwitch.Network\KillSwitch.Network.csproj" />
+    <ProjectReference Include="..\KillSwitch.V2rayN\KillSwitch.V2rayN.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KillSwitch.Engine.Tests" />
+  </ItemGroup>
+</Project>

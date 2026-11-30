@@ -1,0 +1,376 @@
+<Window x:Class="KillSwitch.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:KillSwitch.App.Views"
+        xmlns:app="clr-namespace:KillSwitch.App"
+        Title="VPN Kill Switch" Width="1180" SizeToContent="Height" MinWidth="980" MinHeight="560"
+        Icon="/Assets/app.ico" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="StatusPill" TargetType="Border">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Background" Value="{StaticResource Grey}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Kind}" Value="Protected"><Setter Property="Background" Value="{StaticResource Green}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="Blocked"><Setter Property="Background" Value="{StaticResource Amber}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="Error"><Setter Property="Background" Value="{StaticResource Red}"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <v:NullToCollapsedConverter x:Key="NullToCollapsed"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Menu bar -->
+        <Menu DockPanel.Dock="Top" Background="White" Padding="6,2" BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Settings..." Click="OnSettings" InputGestureText="Ctrl+,"/>
+                <Separator/>
+                <MenuItem Header="Hide to _tray" Click="OnHide"/>
+                <MenuItem Header="E_xit dashboard (protection unchanged)" Click="OnExitDashboard"/>
+                <MenuItem Header="Turn kill switch OFF and exit..." Click="OnTurnOffAndExit"/>
+            </MenuItem>
+            <MenuItem Header="_Protection">
+                <MenuItem Header="_Kill Switch" IsCheckable="True" IsChecked="{Binding ProtectionActive, Mode=OneWay}" Command="{Binding ToggleKillSwitchCommand}"/>
+                <MenuItem Header="_Ghost mode" IsCheckable="True" IsChecked="{Binding GhostEnabled, Mode=OneWay}" Command="{Binding ToggleGhostCommand}"/>
+                <MenuItem Header="Match _time zone to VPN location" IsCheckable="True" IsChecked="{Binding GhostAlignTimeZone}"/>
+            </MenuItem>
+            <MenuItem Header="_Tools">
+                <MenuItem Header="Check public _IP now" Command="{Binding RefreshIpCommand}"/>
+                <MenuItem Header="_Copy security log" Command="{Binding CopyLogCommand}"/>
+                <MenuItem Header="Open _log folder" Click="OnOpenLogs"/>
+                <Separator/>
+                <MenuItem Header="_Emergency: restore internet..." Click="OnEmergency"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="Always on _top" IsCheckable="True" Click="OnTopmost"/>
+                <MenuItem Header="Show security _log" IsCheckable="True" IsChecked="{Binding ShowLog}" InputGestureText="Ctrl+L"/>
+                <MenuItem Header="Log: _all events" Click="OnLogAll"/>
+                <MenuItem Header="Log: _warnings and errors" Click="OnLogWarnings"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_Documentation" Click="OnDocs"/>
+                <MenuItem Header="_About" Click="OnAbout"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource HeaderBrush}" Padding="24,18">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Style="{StaticResource Pill}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconGlyph}" FontSize="12" Text="&#xE968;" Foreground="White" Margin="0,0,6,0"/>
+                            <TextBlock Foreground="White" Text="{Binding ActiveVpn}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Pill}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconGlyph}" FontSize="12" Text="&#xE774;" Foreground="White" Margin="0,0,6,0"/>
+                            <TextBlock Foreground="White" Text="{Binding PublicIp}"/>
+                        </StackPanel>
+                    </Border>
+                    <Button Command="{Binding ToggleLogCommand}" Cursor="Hand" ToolTip="Show / hide the security log" Margin="0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Style="{StaticResource Pill}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource IconGlyph}" FontSize="12" Text="&#xE9F9;" Foreground="White" Margin="0,0,6,0"/>
+                                        <TextBlock Foreground="White" Text="Security log"/>
+                                    </StackPanel>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <Border Style="{StaticResource Pill}">
+                        <TextBlock Foreground="White">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="Service offline"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ServiceReachable}" Value="True">
+                                            <Setter Property="Text" Value="Service running"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Assets/app.ico" Width="40" Height="40" Margin="0,0,14,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="VPN Kill Switch" Foreground="White" FontSize="22" FontWeight="SemiBold"/>
+                            <TextBlock Text="{x:Static app:AppVersion.Display}" Foreground="#DDE3FF" FontSize="12" VerticalAlignment="Bottom" Margin="8,0,0,4"/>
+                        </StackPanel>
+                        <TextBlock Text="System-wide VPN kill switch and privacy shield" Foreground="#DDE3FF" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid Margin="16,12,16,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Error banner -->
+                <Border Grid.Row="0" Background="{StaticResource RedSoft}" CornerRadius="10" Padding="14,10" Margin="8,4,8,4"
+                        Visibility="{Binding CommandError, Converter={StaticResource NullToCollapsed}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="&#x2715;" ToolTip="Dismiss"
+                                Command="{Binding DismissErrorCommand}" VerticalAlignment="Top" Foreground="{StaticResource Red}"/>
+                        <TextBlock Text="{Binding CommandError}" Foreground="{StaticResource Red}" TextWrapping="Wrap"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- Mode cards -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Kill Switch -->
+                    <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource GreenSoft}" VerticalAlignment="Top">
+                                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE72E;" Foreground="{StaticResource Green}" HorizontalAlignment="Center" FontSize="20"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="14,0,14,0">
+                                    <TextBlock Text="Kill Switch" FontSize="18" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Blocks every direct connection; internet only through a verified VPN tunnel." TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <ToggleButton Grid.Column="2" Style="{StaticResource BigSwitch}" Tag="{StaticResource Green}" VerticalAlignment="Top"
+                                              IsChecked="{Binding IsProtectionOn, Mode=TwoWay}" IsEnabled="{Binding ServiceReachable}"
+                                              AutomationProperties.Name="Kill switch"/>
+                            </Grid>
+                            <Border Style="{StaticResource StatusPill}" Margin="0,16,0,0">
+                                <TextBlock Text="{Binding Headline}" Foreground="White" FontWeight="Bold" TextWrapping="Wrap"/>
+                            </Border>
+                            <TextBlock Text="{Binding Subline}" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,8,0,8"/>
+                            <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,0,0,8" Click="OnSettings"
+                                    Content="Per-app mode: choose which apps to protect (File &gt; Settings)..."/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                <TextBlock Style="{StaticResource Label}" Text="VPN tunnel"/>
+                                <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding VpnStatus}" FontWeight="SemiBold"/>
+                                <TextBlock Grid.Row="1" Style="{StaticResource Label}" Text="Last change"/>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Value}" Text="{Binding LastTransition}"/>
+                                <TextBlock Grid.Row="2" Style="{StaticResource Label}" Text="Details"/>
+                                <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Value}" Text="{Binding Detail}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Ghost mode -->
+                    <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource AccentSoft}" VerticalAlignment="Top">
+                                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xED1A;" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" FontSize="20"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="14,0,14,0">
+                                    <TextBlock Text="Ghost mode" FontSize="18" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Closes non-IP leaks: geolocation, WebRTC and time-zone mismatch. Fully reversible." TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <ToggleButton Grid.Column="2" Style="{StaticResource BigSwitch}" Tag="{StaticResource Accent}" VerticalAlignment="Top"
+                                              IsChecked="{Binding IsGhostOn, Mode=TwoWay}" IsEnabled="{Binding ServiceReachable}"
+                                              AutomationProperties.Name="Ghost mode"/>
+                            </Grid>
+                            <CheckBox Content="Match system time zone to the VPN location" IsChecked="{Binding GhostAlignTimeZone}" Margin="0,16,0,8"/>
+                            <ItemsControl ItemsSource="{Binding GhostItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="0,2">
+                                            <TextBlock FontFamily="{StaticResource Icons}" Text="{Binding Mark}" FontSize="12" Width="20" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource Red}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Applied}" Value="True">
+                                                                <Setter Property="Foreground" Value="{StaticResource Green}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource Muted}"
+                                       Text="Reduces signals sites use to detect a VPN. No tool can hide a VPN from every site (IP reputation and latency are outside the client's control)."/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Info cards -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Active VPN -->
+                    <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="ACTIVE VPN" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="{Binding ActiveVpn}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding DetectedVpns}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,10"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                <TextBlock Style="{StaticResource Label}" Text="Tunnel adapter"/>
+                                <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding TunInterface}"/>
+                                <TextBlock Grid.Row="1" Style="{StaticResource Label}" Text="VPN process"/>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Value}" Text="{Binding CorePath}" ToolTip="{Binding CorePathFull}"/>
+                                <TextBlock Grid.Row="2" Style="{StaticResource Label}" Text="Server"/>
+                                <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Value}" Text="{Binding Endpoints}"/>
+                                <TextBlock Grid.Row="3" Style="{StaticResource Label}" Text="Physical"/>
+                                <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Value}" Text="{Binding Uplinks}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Public IP -->
+                    <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Check now" Command="{Binding RefreshIpCommand}" VerticalAlignment="Top"/>
+                                <TextBlock Text="PUBLIC IP" Style="{StaticResource CardTitle}"/>
+                            </DockPanel>
+                            <TextBlock Text="{Binding PublicIp}" FontSize="22" FontWeight="SemiBold" FontFamily="Consolas"/>
+                            <TextBlock Text="{Binding IpLocation}" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
+                            <TextBlock Text="{Binding IpOrg}" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Border Background="{StaticResource AccentSoft}" CornerRadius="10" Padding="12,8" Margin="0,0,8,0">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding IpChangesSinceAppStart}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+                                        <TextBlock Text="changes since app start" FontSize="11" Foreground="{StaticResource Muted}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="{StaticResource AccentSoft}" CornerRadius="10" Padding="12,8">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding IpChanges}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+                                        <TextBlock FontSize="11" Foreground="{StaticResource Muted}">
+                                            <Run Text="since"/> <Run Text="{Binding IpMonitorSince, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <Border Background="{StaticResource AmberSoft}" CornerRadius="8" Padding="10,8" Margin="0,10,0,0"
+                                    Visibility="{Binding IpWarning, Converter={StaticResource NullToCollapsed}}">
+                                <TextBlock Text="{Binding IpWarning}" TextWrapping="Wrap" Foreground="{StaticResource Amber}"/>
+                            </Border>
+                            <TextBlock Margin="0,10,0,4" FontSize="11" Foreground="{StaticResource Muted}">
+                                <Run Text="Last checked"/> <Run Text="{Binding IpLastChecked, Mode=OneWay}"/>
+                            </TextBlock>
+                            <ItemsControl ItemsSource="{Binding IpHistory}" MaxHeight="96">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource Muted}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Protection -->
+                    <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="LEAK PROTECTION" Style="{StaticResource CardTitle}"/>
+                            <ItemsControl ItemsSource="{Binding LeakRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,4">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="86"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <TextBlock FontFamily="{StaticResource Icons}" Text="{Binding Mark}" FontSize="13" VerticalAlignment="Top" Margin="0,2,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource Amber}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Ok}" Value="True"><Setter Property="Foreground" Value="{StaticResource Green}"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding Ok}" Value="False"><Setter Property="Foreground" Value="{StaticResource Red}"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Text="{Binding Label}" FontWeight="SemiBold"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Text}" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Security log (hidden until requested) -->
+                <Border Grid.Row="3" Style="{StaticResource CardBorder}" Visibility="{Binding ShowLog, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <ComboBox Width="170" ItemsSource="{Binding SeverityFilters}" SelectedIndex="{Binding SeverityFilterIndex}" Margin="4"/>
+                                <Button Content="Copy" Command="{Binding CopyLogCommand}"/>
+                            </StackPanel>
+                            <TextBlock Text="SECURITY LOG" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0"/>
+                        </DockPanel>
+                        <ListView ItemsSource="{Binding EventsView}" BorderThickness="0" Height="240" VirtualizingPanel.IsVirtualizing="True">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Time" Width="140" DisplayMemberBinding="{Binding Time}"/>
+                                    <GridViewColumn Header="Severity" Width="80">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Severity}" FontWeight="SemiBold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Severity}" Value="Warning"><Setter Property="Foreground" Value="{StaticResource Amber}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Severity}" Value="Error"><Setter Property="Foreground" Value="{StaticResource Red}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Severity}" Value="Critical"><Setter Property="Foreground" Value="{StaticResource Red}"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Category" Width="95" DisplayMemberBinding="{Binding Category}"/>
+                                    <GridViewColumn Header="Event" Width="760">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

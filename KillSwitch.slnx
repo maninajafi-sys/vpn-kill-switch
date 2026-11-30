@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KillSwitch.App/KillSwitch.App.csproj" />
+    <Project Path="src/KillSwitch.Core/KillSwitch.Core.csproj" />
+    <Project Path="src/KillSwitch.Engine/KillSwitch.Engine.csproj" />
+    <Project Path="src/KillSwitch.Ipc/KillSwitch.Ipc.csproj" />
+    <Project Path="src/KillSwitch.Network/KillSwitch.Network.csproj" />
+    <Project Path="src/KillSwitch.Recovery/KillSwitch.Recovery.csproj" />
+    <Project Path="src/KillSwitch.Service/KillSwitch.Service.csproj" />
+    <Project Path="src/KillSwitch.V2rayN/KillSwitch.V2rayN.csproj" />
+    <Project Path="src/KillSwitch.Wfp/KillSwitch.Wfp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KillSwitch.Engine.Tests/KillSwitch.Engine.Tests.csproj" />
+    <Project Path="tests/KillSwitch.Network.Tests/KillSwitch.Network.Tests.csproj" />
+    <Project Path="tests/KillSwitch.V2rayN.Tests/KillSwitch.V2rayN.Tests.csproj" />
+    <Project Path="tests/KillSwitch.Wfp.CrashHelper/KillSwitch.Wfp.CrashHelper.csproj" />
+    <Project Path="tests/KillSwitch.Wfp.Tests/KillSwitch.Wfp.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Reads v2rayN files strictly read-only. Never writes to the v2rayN directory. -->
+  <ItemGroup>
+    <ProjectReference Include="..\KillSwitch.Core\KillSwitch.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KillSwitch.V2rayN.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Integration-test helper: opens a dynamic WFP session for a TEST identity and waits to be killed. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\KillSwitch.Wfp\KillSwitch.Wfp.csproj" />
+  </ItemGroup>
+</Project>

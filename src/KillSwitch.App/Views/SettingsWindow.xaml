@@ -1,0 +1,71 @@
+<Window x:Class="KillSwitch.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings — VPN Kill Switch" Width="640" Height="720" WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip">
+    <DockPanel Margin="12">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="ElevateButton" Content="Edit as administrator…" Click="OnElevate"/>
+            <Button Content="Cancel" IsCancel="True"/>
+            <Button Content="Save" IsDefault="True" Click="OnSave"/>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" TextWrapping="Wrap" Foreground="{StaticResource Amber}" Margin="8,4"/>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <TextBlock Text="DASHBOARD" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="When the window is closed:" Margin="0,0,0,4"/>
+                        <RadioButton Content="Minimize to tray — protection stays as it is" IsChecked="{Binding CloseMinimizesToTray}" Margin="8,2"/>
+                        <RadioButton Content="Turn the kill switch OFF and exit (asks for confirmation)" Margin="8,2" x:Name="ExitAndDisableRadio"/>
+                        <CheckBox Content="Start dashboard when I sign in to Windows" IsChecked="{Binding StartWithWindows}" Margin="0,10,0,2"/>
+                        <CheckBox Content="Start minimized to tray" IsChecked="{Binding StartMinimized}" Margin="0,2"/>
+                        <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Text="Protection itself does not depend on the dashboard: the Windows service restores it at startup, before you sign in."/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" IsEnabled="{Binding ServiceAvailable}">
+                    <StackPanel>
+                        <TextBlock Text="KILL SWITCH" Style="{StaticResource CardTitle}"/>
+                        <CheckBox Content="Turn ON automatically when v2rayN starts" IsChecked="{Binding AutoEnableOnV2rayNStart}" Margin="0,2"/>
+                        <CheckBox Content="Keep protection active after v2rayN exits" IsChecked="True" IsEnabled="False" Margin="0,2"/>
+                        <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="24,0,0,6"
+                                   Text="Always on: closing or crashing v2rayN never turns the kill switch off. Only you can, with the main switch."/>
+                        <TextBlock Text="Requires administrator:" FontWeight="SemiBold" Margin="0,10,0,4"/>
+                        <CheckBox Content="Only administrators may turn the kill switch OFF" IsChecked="{Binding RequireAdminForDisable}" Margin="0,2"/>
+                        <CheckBox Content="Log blocked direct connection attempts (service restart)" IsChecked="{Binding LogBlockedConnections}" Margin="0,2"/>
+                        <CheckBox Content="Install boot-time filters (service restart)" IsChecked="{Binding EnableBootTimeFilters}" Margin="0,2"/>
+                        <CheckBox Content="Allow VPN servers on private (LAN) addresses (service restart)" IsChecked="{Binding AllowPrivateEndpoints}" Margin="0,2"/>
+                        <CheckBox Content="Let the VPN app (v2rayN / its core) use the network freely, so it can switch configs and reconnect" IsChecked="{Binding VpnAppFullAccess}" Margin="0,2"/>
+                        <TextBlock Text="Per-app kill switch (empty = whole system). Only these apps are blocked until the VPN tunnel is verified; all other apps keep normal internet. Change only while the kill switch is OFF." TextWrapping="Wrap" Margin="0,10,0,2"/>
+                        <DockPanel Margin="0,2,0,8">
+                            <Button DockPanel.Dock="Right" Content="Choose apps..." Click="OnAddProtectedApp" Margin="6,0,0,0" VerticalAlignment="Top"/>
+                            <TextBox Text="{Binding ProtectedApps, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="60" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" IsEnabled="{Binding ServiceAvailable}">
+                    <StackPanel>
+                        <TextBlock Text="MANUAL CONFIGURATION (ADMINISTRATOR)" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                   Text="Leave empty to use automatic detection. Your v2rayN configuration is never modified."/>
+                        <TextBlock Text="v2rayN folder"/>
+                        <TextBox Text="{Binding V2rayNDirectory, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+                        <TextBlock Text="TUN adapter name (must be a virtual adapter; physical adapters are refused)"/>
+                        <TextBox Text="{Binding TunInterfaceName, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+                        <TextBlock Text="Bootstrap DNS-over-HTTPS URL (IP address host, service restart)"/>
+                        <TextBox Text="{Binding DohUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+                        <TextBlock Text="VPN core executable (manual)"/>
+                        <TextBox Text="{Binding ManualCorePath, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+                        <TextBlock Text="VPN server endpoints (manual), one per line: host:port/tcp or host:port/udp"/>
+                        <TextBox Text="{Binding ManualEndpoints, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                                 Height="80" VerticalScrollBarVisibility="Auto" Margin="0,2,0,0" FontFamily="Consolas"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
