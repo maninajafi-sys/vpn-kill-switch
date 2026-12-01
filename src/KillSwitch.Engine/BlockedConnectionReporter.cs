@@ -6,7 +6,7 @@ namespace KillSwitch.Engine;
 
 /// <summary>
 /// Aggregates WFP drop events from our filters into rate-limited security log entries
-/// ("Blocked direct connection: app → ip:port (×N)").
+/// ("Blocked direct connection: app.exe → ip:port (×N) [full path]").
 /// </summary>
 public sealed class BlockedConnectionReporter : IDisposable
 {
@@ -57,7 +57,8 @@ public sealed class BlockedConnectionReporter : IDisposable
             if (!_counts.TryRemove(key, out var n)) continue;
             var proto = key.Proto switch { 6 => "TCP", 17 => "UDP", 1 => "ICMP", 58 => "ICMPv6", 0 => "", _ => key.Proto.ToString() };
             _log.Warning(SecurityCategory.Connection,
-                $"Blocked direct connection: {key.App} → {key.Remote}{(key.Port > 0 ? $":{key.Port}" : "")} {proto}{(n > 1 ? $" (×{n})" : "")}".TrimEnd());
+                ($"Blocked direct connection: {Path.GetFileName(key.App)} → {key.Remote}{(key.Port > 0 ? $":{key.Port}" : "")} {proto}{(n > 1 ? $" (×{n})" : "")}".TrimEnd() +
+                 (key.App.Contains('\\') ? $"  [{key.App}]" : "")));
         }
     }
 

@@ -127,7 +127,7 @@ public sealed class NetEventMonitor : IDisposable
                 var size = Marshal.ReadInt32(ev, OffAppIdSize);
                 var data = Marshal.ReadIntPtr(ev, OffAppIdData);
                 if (data != IntPtr.Zero && size is > 2 and < 4096)
-                    app = Path.GetFileName(Marshal.PtrToStringUni(data, size / 2 - 1));
+                    app = DevicePaths.ToDosPath(Marshal.PtrToStringUni(data, size / 2 - 1));
             }
 
             _onBlocked(new BlockedConnection(time, filterId, app, remote, port, proto));
