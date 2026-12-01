@@ -312,6 +312,7 @@
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding Ok}" Value="True"><Setter Property="Foreground" Value="{StaticResource Green}"/></DataTrigger>
                                                             <DataTrigger Binding="{Binding Ok}" Value="False"><Setter Property="Foreground" Value="{StaticResource Red}"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding Inactive}" Value="True"><Setter Property="Foreground" Value="{StaticResource Grey}"/></DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </TextBlock.Style>

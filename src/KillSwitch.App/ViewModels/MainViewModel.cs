@@ -382,17 +382,20 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         bool fw = s.Firewall is not null;
         var rows = new List<LeakRow>
         {
-            new("IPv4", Ipv4Status, fw && s.Firewall!.Ipv4Protected),
-            new("IPv6", Ipv6Status, fw && s.Firewall!.Ipv6Protected),
-            new("DNS", DnsStatus, fw && s.Firewall!.DnsProtected),
+            Net("IPv4", Ipv4Status, fw && s.Firewall!.Ipv4Protected),
+            Net("IPv6", Ipv6Status, fw && s.Firewall!.Ipv6Protected),
+            Net("DNS", DnsStatus, fw && s.Firewall!.DnsProtected),
             new("WebRTC", WebRtcStatus, WebRtcStatus.StartsWith("Protected") || WebRtcStatus.StartsWith("Real IP") ? true
                 : WebRtcStatus.StartsWith("Browser") ? null : false),
             new("Geolocation", GeolocationStatus, GeolocationStatus.StartsWith("Blocked") ? true
                 : GeolocationStatus.StartsWith("Partially") ? null : false),
             new("Time zone", TimeZoneStatus, TimeZoneStatus.StartsWith("Matches") ? true
                 : TimeZoneStatus.StartsWith("Mismatch") ? false : null),
-            new("Firewall", FilterSummary, fw && s.ProtectionActive),
+            Net("Firewall", FilterSummary, fw && s.ProtectionActive),
         };
+        // Network rows are the Kill Switch's job: while it is off they are "not applicable", not an alarm.
+        LeakRow Net(string label, string text, bool ok) =>
+            s.ProtectionActive ? new(label, text, ok) : new(label, "Off: turn on the Kill Switch to protect this", null, Inactive: true);
         if (!rows.SequenceEqual(LeakRows))
         {
             LeakRows.Clear();
