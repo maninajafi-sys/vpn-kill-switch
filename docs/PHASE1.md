@@ -45,7 +45,7 @@
 
 تنها مسیر کد که `FwpmFilterDeleteById0` را روی فیلتر Persistent صدا می‌زند `DisableAll` / `Purge` است. `Dispose` شیء فایروال **فقط** Session Dynamic را می‌بندد. نتیجه: Crash ⇒ Fail-Closed.
 
-فایل Intent: `%ProgramData%\V2rayNKillSwitch\intent.json` (`DesiredProtection`, `ChangedAtUtc`, `ChangedBy`, `Reason`)، با ACL: SYSTEM و Administrators کامل، Users فقط خواندن. نوشتن به‌صورت اتمیک (temp + replace).
+فایل Intent: `%ProgramData%\VPNKillSwitch\intent.json` (`DesiredProtection`, `ChangedAtUtc`, `ChangedBy`, `Reason`)، با ACL: SYSTEM و Administrators کامل، Users فقط خواندن. نوشتن به‌صورت اتمیک (temp + replace).
 
 ## ۴. مجوز Core و جلوگیری از سوءاستفاده (الزام ۴)
 
@@ -91,7 +91,7 @@ KillSwitch.Recovery purge [--yes]   حذف کامل و تأییدشده
 
 ترتیب `purge`:
 1. نوشتن Intent=`Off` با Reason=`EmergencyRecovery` (تا سرویس پس از شروع مجدد دوباره فعال نکند).
-2. توقف سرویس `V2rayNKillSwitch` (اگر نصب است) با `sc.exe stop`.
+2. توقف سرویس `VPNKillSwitch` (اگر نصب است) با `sc.exe stop`.
 3. حذف فیلترهای ما ⇒ Sublayer ⇒ Provider.
 4. enumerate تأییدی؛ کد خروج `0` فقط در صورت صفر بودن.
 

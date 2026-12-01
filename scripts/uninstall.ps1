@@ -1,7 +1,7 @@
 #Requires -RunAsAdministrator
 <#
 .SYNOPSIS
-    Uninstalls V2rayN Kill Switch.
+    Uninstalls VPN Kill Switch.
 .DESCRIPTION
     Removing the product requires removing its WFP filters first (otherwise direct internet would stay
     blocked with no tool left to unblock it). This script therefore:
@@ -13,12 +13,12 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$InstallDir = (Join-Path $env:ProgramFiles 'V2rayN Kill Switch'),
+    [string]$InstallDir = (Join-Path $env:ProgramFiles 'VPN Kill Switch'),
     [switch]$Yes,
     [switch]$RemoveData
 )
 $ErrorActionPreference = 'Stop'
-$ServiceName = 'V2rayNKillSwitch'
+$ServiceName = 'VPNKillSwitch'
 $recovery = Join-Path $InstallDir 'KillSwitch.Recovery.exe'
 
 if (-not $Yes) {
@@ -49,17 +49,17 @@ if (Get-Service -Name $ServiceName -ErrorAction SilentlyContinue) {
     & sc.exe delete $ServiceName | Out-Null
 }
 
-$menu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\V2rayN Kill Switch'
+$menu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\VPN Kill Switch'
 if (Test-Path $menu) { Remove-Item $menu -Recurse -Force }
 
 # Dashboard autostart for the current user only (other users' HKCU entries point to a missing file and are harmless).
-Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'V2rayNKillSwitch' -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'VPNKillSwitch' -ErrorAction SilentlyContinue
 
 Get-Process -Name 'KillSwitch.App' -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 500
 Remove-Item $InstallDir -Recurse -Force
 
-$data = Join-Path $env:ProgramData 'V2rayNKillSwitch'
+$data = Join-Path $env:ProgramData 'VPNKillSwitch'
 if ($RemoveData -and (Test-Path $data)) {
     Remove-Item $data -Recurse -Force
     Write-Host 'Settings, DNS cache and security logs removed.'
@@ -67,4 +67,4 @@ if ($RemoveData -and (Test-Path $data)) {
     Write-Host "Settings and security logs kept in $data (use -RemoveData to delete)."
 }
 
-Write-Host 'V2rayN Kill Switch was uninstalled. Direct connectivity is restored.' -ForegroundColor Green
+Write-Host 'VPN Kill Switch was uninstalled. Direct connectivity is restored.' -ForegroundColor Green

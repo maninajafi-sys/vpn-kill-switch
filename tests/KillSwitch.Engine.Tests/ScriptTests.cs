@@ -26,7 +26,7 @@ public class ScriptTests
 
     [Fact]
     public void Scripts_exist() =>
-        Assert.Equal(["emergency-unblock.ps1", "install.ps1", "make-icon.ps1", "publish.ps1", "uninstall.ps1", "verify-leaks.ps1"],
+        Assert.Equal(["build-installer.ps1", "emergency-unblock.ps1", "install.ps1", "make-icon.ps1", "publish.ps1", "uninstall.ps1", "verify-leaks.ps1"],
             Scripts().Select(Path.GetFileName).Order());
 
     [Fact]

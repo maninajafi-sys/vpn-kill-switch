@@ -105,7 +105,7 @@ public sealed partial class SettingsViewModel : ObservableObject
                 return false;
             }
             if (resp.RestartRequired)
-                Message = "Saved. Some changes take effect after the V2rayNKillSwitch service restarts.";
+                Message = "Saved. Some changes take effect after the VPNKillSwitch service restarts.";
             return true;
         }
         catch (Exception ex)

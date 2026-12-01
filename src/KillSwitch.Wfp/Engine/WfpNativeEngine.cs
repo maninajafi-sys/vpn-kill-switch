@@ -66,7 +66,7 @@ public sealed class WfpNativeEngine : IWfpEngine
             displayData = new FWPM_DISPLAY_DATA0
             {
                 name = mem.String(_id.DisplayName),
-                description = mem.String("Fail-closed kill switch for v2rayN"),
+                description = mem.String("Fail-closed VPN kill switch"),
             },
             flags = FWPM_PROVIDER_FLAG_PERSISTENT,
         };

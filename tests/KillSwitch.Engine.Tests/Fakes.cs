@@ -80,6 +80,8 @@ internal sealed class FakeObserver : ISystemObserver
     public bool CoreEstablished = true;
     public string ServerHost = "203.0.113.10";
     public IReadOnlyList<string> TrustedApps = [];
+    /// <summary>Extra core connections, e.g. a latency-test core routed through the TUN.</summary>
+    public List<TcpConnection> ExtraCoreConnections = [];
     public int Captures;
 
     static FakeObserver()
@@ -102,6 +104,7 @@ internal sealed class FakeObserver : ISystemObserver
             var live = CoreEstablished
                 ? new List<TcpConnection> { new(42, new IPEndPoint(IPAddress.Parse("192.168.1.20"), 50000), new IPEndPoint(IPAddress.Parse("203.0.113.10"), 443), true) }
                 : [];
+            live.AddRange(ExtraCoreConnections);
             cores.Add(new ActiveCore(CorePath, [42], [new ServerEndpoint(ServerHost, 443, TransportProtocol.Tcp, "proxy")], live));
         }
         return new SystemSnapshot(null, adapters, tun, TunDetector.UplinkAdapters(adapters, tun.Adapter), BestIf, cores, null, TrustedApps);

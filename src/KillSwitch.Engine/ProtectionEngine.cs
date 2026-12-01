@@ -354,9 +354,13 @@ public sealed class ProtectionEngine
         var observation = new TunnelObservation(snap.Tun, snap.BestInterfaceIndexV4, coreAlive, anyTcp ? established : null, null);
         var pre = TunnelHealthEvaluator.Evaluate(observation);
 
-        // A real TUN never carries the core's own connection to its server; a physical adapter does.
+        // A misidentified "TUN" (really the uplink) carries ALL of the core's server connections. A real TUN can
+        // carry some core-process connections too (v2rayN's latency-test cores route through it), so only refuse
+        // when no established core connection uses any other adapter.
+        bool OnTun(TcpConnection l) => tun!.Addresses.Any(a => Normalize(a).Equals(Normalize(l.Local.Address)));
+        var coreConns = snap.Cores.SelectMany(c => c.Live).Where(l => l.Established && !System.Net.IPAddress.IsLoopback(l.Local.Address)).ToList();
         if (pre.Verdict != TunnelVerdict.Down && tun is not null &&
-            snap.Cores.Any(c => c.Live.Any(l => l.Established && tun.Addresses.Any(a => Normalize(a).Equals(Normalize(l.Local.Address))))))
+            coreConns.Count > 0 && coreConns.Any(OnTun) && !coreConns.Any(l => !OnTun(l)))
         {
             pre = new TunnelAssessment(TunnelVerdict.Down,
                 [$"Adapter {tun.Alias} carries the core's own server connection; it is not a tunnel. Refusing to treat it as TUN."]);

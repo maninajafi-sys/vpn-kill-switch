@@ -1,7 +1,7 @@
 #Requires -RunAsAdministrator
 <#
 .SYNOPSIS
-    Installs (or upgrades) V2rayN Kill Switch.
+    Installs (or upgrades) VPN Kill Switch.
 .DESCRIPTION
     - Copies the published files to the install directory (writable only by SYSTEM/Administrators).
     - Registers the Windows service (automatic start, depends on BFE, restart on failure).
@@ -16,16 +16,44 @@
 [CmdletBinding()]
 param(
     [string]$SourceDir = $PSScriptRoot,
-    [string]$InstallDir = (Join-Path $env:ProgramFiles 'V2rayN Kill Switch'),
+    [string]$InstallDir = (Join-Path $env:ProgramFiles 'VPN Kill Switch'),
     [switch]$NoStart
 )
 $ErrorActionPreference = 'Stop'
-$ServiceName = 'V2rayNKillSwitch'
-$DisplayName = 'V2rayN Kill Switch'
+$ServiceName = 'VPNKillSwitch'
+$DisplayName = 'VPN Kill Switch'
 $Files = 'KillSwitch.Service.exe', 'KillSwitch.App.exe', 'KillSwitch.Recovery.exe'
 
 foreach ($f in $Files) {
     if (-not (Test-Path (Join-Path $SourceDir $f))) { throw "Missing $f in $SourceDir. Run scripts\publish.ps1 first." }
+}
+
+# 0. Migrate from the previous product name ("V2rayN Kill Switch"). The WFP provider/sublayer GUIDs are
+#    unchanged, so any persistent blocks stay owned by the new service. Never remove filters here.
+$legacyService = 'V2rayNKillSwitch'
+$legacyName = 'V2rayN Kill Switch'
+if (Get-Service -Name $legacyService -ErrorAction SilentlyContinue) {
+    Write-Host 'Migrating the previous installation (persistent blocks stay in place)...' -ForegroundColor Yellow
+    Stop-Service -Name $legacyService -Force -ErrorAction SilentlyContinue
+    $deadline = (Get-Date).AddSeconds(20)
+    while ((Get-Process -Name 'KillSwitch.Service' -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 250 }
+    & sc.exe delete $legacyService | Out-Null
+}
+$legacyData = Join-Path $env:ProgramData $legacyService
+$newData = Join-Path $env:ProgramData $ServiceName
+if ((Test-Path $legacyData) -and -not (Test-Path $newData)) {
+    # Keeps intent (ON/OFF), settings, logs and the Ghost mode backup so Ghost mode can still be reverted.
+    Copy-Item $legacyData $newData -Recurse
+}
+$legacyDir = Join-Path $env:ProgramFiles $legacyName
+if ((Test-Path $legacyDir) -and ($legacyDir -ne $InstallDir)) {
+    Get-Process -Name 'KillSwitch.App' -ErrorAction SilentlyContinue | Stop-Process -Force
+    Remove-Item $legacyDir -Recurse -Force -ErrorAction SilentlyContinue
+}
+Remove-Item (Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\$legacyName") -Recurse -Force -ErrorAction SilentlyContinue
+# Per-user auto-start entry of the old dashboard (the new one registers itself under the new name).
+Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue | ForEach-Object {
+    Remove-ItemProperty -Path "Registry::$($_.Name)\Software\Microsoft\Windows\CurrentVersion\Run" -Name $legacyService -ErrorAction SilentlyContinue
 }
 
 # 1. Stop an existing service (upgrade). Never remove filters here.
@@ -66,7 +94,7 @@ if (Test-Path (Join-Path $SourceDir 'docs')) { Copy-Item (Join-Path $SourceDir '
 $bin = '"' + (Join-Path $InstallDir 'KillSwitch.Service.exe') + '"'
 if (-not $existing) {
     New-Service -Name $ServiceName -BinaryPathName $bin -DisplayName $DisplayName -StartupType Automatic `
-        -Description 'Fail-closed system-wide kill switch for v2rayN (Windows Filtering Platform).' | Out-Null
+        -Description 'Fail-closed system-wide VPN kill switch (Windows Filtering Platform).' | Out-Null
 } else {
     & sc.exe config $ServiceName binPath= $bin start= auto | Out-Null
 }
@@ -80,18 +108,19 @@ if (-not [System.Diagnostics.EventLog]::SourceExists($DisplayName)) {
 }
 
 # 4. Start menu shortcuts (all users). Recovery is only ever launched manually.
-$menu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\V2rayN Kill Switch'
+$menu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\VPN Kill Switch'
 New-Item -ItemType Directory -Force -Path $menu | Out-Null
 $shell = New-Object -ComObject WScript.Shell
-$s = $shell.CreateShortcut((Join-Path $menu 'V2rayN Kill Switch.lnk'))
+$s = $shell.CreateShortcut((Join-Path $menu 'VPN Kill Switch.lnk'))
 $s.TargetPath = Join-Path $InstallDir 'KillSwitch.App.exe'
 $s.WorkingDirectory = $InstallDir
 $s.Save()
-$s = $shell.CreateShortcut((Join-Path $menu 'Emergency Recovery (remove kill switch filters).lnk'))
+Remove-Item (Join-Path $menu 'Emergency Recovery (remove kill switch filters).lnk') -ErrorAction SilentlyContinue
+$s = $shell.CreateShortcut((Join-Path $menu 'VPN Kill Switch - Emergency Recovery.lnk'))
 $s.TargetPath = "$env:SystemRoot\System32\cmd.exe"
 $s.Arguments = '/k "' + (Join-Path $InstallDir 'KillSwitch.Recovery.exe') + '" purge'
 $s.WorkingDirectory = $InstallDir
-$s.Description = 'Removes only V2rayN Kill Switch filters and restores direct connectivity (asks for confirmation).'
+$s.Description = 'Removes only VPN Kill Switch filters and restores direct connectivity (asks for confirmation).'
 $s.Save()
 
 # 5. Start.
@@ -102,5 +131,5 @@ if (-not $NoStart) {
 
 Write-Host ''
 Write-Host "Installed to $InstallDir" -ForegroundColor Green
-Write-Host 'The kill switch is NOT turned on automatically. Open "V2rayN Kill Switch" from the Start menu and use the switch.'
-Write-Host "Emergency: Start menu > V2rayN Kill Switch > Emergency Recovery, or run `"$InstallDir\KillSwitch.Recovery.exe`" purge as administrator."
+Write-Host 'The kill switch is NOT turned on automatically. Open "VPN Kill Switch" from the Start menu and use the switch.'
+Write-Host "Emergency: Start menu > VPN Kill Switch > Emergency Recovery, or run `"$InstallDir\KillSwitch.Recovery.exe`" purge as administrator."

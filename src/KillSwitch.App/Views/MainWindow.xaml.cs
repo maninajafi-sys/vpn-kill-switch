@@ -68,7 +68,7 @@ public partial class MainWindow : Window
     private void OnLogWarnings(object sender, RoutedEventArgs e) { _vm.SeverityFilterIndex = 1; _vm.ShowLog = true; }
 
     private void OnOpenLogs(object sender, RoutedEventArgs e) =>
-        Open(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "V2rayNKillSwitch", "logs"));
+        Open(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "VPNKillSwitch", "logs"));
 
     private void OnDocs(object sender, RoutedEventArgs e)
     {
@@ -100,9 +100,11 @@ public partial class MainWindow : Window
 
     private void OnAbout(object sender, RoutedEventArgs e) =>
         MessageBox.Show(this,
-            $"VPN Kill Switch  v{AppVersion.Text}\n\nSystem-wide, fail-closed kill switch (Windows Filtering Platform) for v2rayN and other VPN clients, " +
+            $"VPN Kill Switch  v{AppVersion.Text}\n\nSystem-wide, fail-closed kill switch (Windows Filtering Platform) for any VPN client (v2rayN, WireGuard, OpenVPN and more), " +
             "with Ghost mode for non-IP leaks and public IP monitoring.\n\n" +
-            "Emergency: File menu > Tools > Emergency restore, or run KillSwitch.Recovery.exe purge as administrator.",
+            "Emergency: File menu > Tools > Emergency restore, or run KillSwitch.Recovery.exe purge as administrator.\n\n" +
+            "Developer: Mani Najafi\n" +
+            "Suggestions: mani.najafi@gmail.com",
             "About", MessageBoxButton.OK, MessageBoxImage.Information);
 
     private static void Open(string path)

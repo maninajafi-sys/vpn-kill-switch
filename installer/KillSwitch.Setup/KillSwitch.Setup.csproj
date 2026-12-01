@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\src\KillSwitch.App\Assets\app.ico</ApplicationIcon>
+    <AssemblyName>VPN-Kill-Switch-Setup</AssemblyName>
+    <Product>VPN Kill Switch Setup</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Built by scripts\build-installer.ps1 from artifacts\publish. -->
+    <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" Condition="'$(PayloadZip)' != ''" />
+  </ItemGroup>
+</Project>

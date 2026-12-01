@@ -181,6 +181,18 @@ public class ProtectionEngineTests
     }
 
     [Fact]
+    public async Task Test_core_routed_through_the_tun_does_not_disqualify_it()
+    {
+        var r = new Rig();
+        // The main core reaches its server over Wi-Fi; a v2rayN latency-test core goes through the TUN.
+        r.Obs.ExtraCoreConnections.Add(new(43, new System.Net.IPEndPoint(System.Net.IPAddress.Parse("172.18.0.1"), 50001),
+            new System.Net.IPEndPoint(System.Net.IPAddress.Parse("198.51.100.7"), 443), true));
+        await r.Engine.EnableAsync("alice", Ct);
+        Assert.Equal(ProtectionState.Protected, r.State);
+        Assert.Equal(TunAccess.All, r.Fw.Permits!.TunAccess);
+    }
+
+    [Fact]
     public async Task Wifi_to_ethernet_moves_core_permit_to_new_uplink()
     {
         var r = new Rig();

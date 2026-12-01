@@ -58,7 +58,7 @@ $env:KILLSWITCH_WFP_IT='1'; dotnet test tests\KillSwitch.Wfp.Tests
 | S15 | Recovery بدون GUI و سرویس | سرویس را حذف کنید (فیلترها باقی) ⇐ `KillSwitch.Recovery.exe purge` روی ماشینی بدون .NET | کد ۰ و اینترنت برمی‌گردد |
 | S16 | فیلتر سایر نرم‌افزارها | قبل از purge: `netsh wfp show filters` ⇐ بعد از purge دوباره | فقط فیلترهای Provider `6B1E3C51-…0B01` حذف شده باشند |
 | S17 | شکست WFP | `Stop-Service BFE -Force` (VM) | سرویس ERROR؛ بعد از بازگشت BFE، Blockهای Persistent سر جایشان |
-| S18 | Intent حذف‌شده | حذف `%ProgramData%\V2rayNKillSwitch\intent.json` ⇐ Restart سرویس | محافظت می‌ماند (Unknown ⇐ fail-closed) |
+| S18 | Intent حذف‌شده | حذف `%ProgramData%\VPNKillSwitch\intent.json` ⇐ Restart سرویس | محافظت می‌ماند (Unknown ⇐ fail-closed) |
 | S19 | TUN جعلی | در تنظیمات، نام TUN را «Wi-Fi» بگذارید (Admin) | رد می‌شود؛ هرگز PROTECTED نمی‌شود؛ رخداد Critical |
 | S20 | کاربر عادی | بدون Admin تغییر مسیر v2rayN | رد و ثبت در لاگ |
 | S21 | Fast Startup | Shutdown با Fast Startup فعال ⇐ روشن | مثل S10 |

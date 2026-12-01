@@ -13,16 +13,16 @@
 در یک PowerShell با دسترسی Administrator:
 
 ```powershell
-& "C:\Program Files\V2rayN Kill Switch\KillSwitch.Recovery.exe" status
+& "C:\Program Files\VPN Kill Switch\KillSwitch.Recovery.exe" status
 ```
 
 ```powershell
-& "C:\Program Files\V2rayN Kill Switch\KillSwitch.Recovery.exe" purge
+& "C:\Program Files\VPN Kill Switch\KillSwitch.Recovery.exe" purge
 ```
 
 `purge` به ترتیب:
 1. Intent را `Off` می‌کند تا سرویس بعد از شروع دوباره، حفاظت را خودکار روشن نکند.
-2. سرویس `V2rayNKillSwitch` را متوقف می‌کند.
+2. سرویس `VPNKillSwitch` را متوقف می‌کند.
 3. همه فیلترها، Sublayer و Provider این برنامه را حذف می‌کند.
 4. دوباره بررسی می‌کند. کد خروج `0` یعنی هیچ فیلتری نمانده است.
 

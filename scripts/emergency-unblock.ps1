@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Emergency: remove ONLY V2rayN Kill Switch filters and restore direct connectivity.
+    Emergency: remove ONLY VPN Kill Switch filters and restore direct connectivity.
 .DESCRIPTION
     Thin wrapper around KillSwitch.Recovery.exe (looked up next to this script, then in Program Files).
     Asks for elevation if needed. Never touches Windows Defender Firewall or other software.
@@ -10,7 +10,7 @@ param([switch]$StatusOnly)
 
 $candidates = @(
     (Join-Path $PSScriptRoot 'KillSwitch.Recovery.exe'),
-    (Join-Path $env:ProgramFiles 'V2rayN Kill Switch\KillSwitch.Recovery.exe')
+    (Join-Path $env:ProgramFiles 'VPN Kill Switch\KillSwitch.Recovery.exe')
 )
 $exe = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $exe) {

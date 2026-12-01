@@ -74,7 +74,7 @@ $stun = [byte[]](0x00,0x01,0x00,0x00,0x21,0x12,0xA4,0x42) + (1..12 | ForEach-Obj
 
 # ---------------------------------------------------------------- 1. filters
 $recovery = @((Join-Path $PSScriptRoot 'KillSwitch.Recovery.exe'),
-              (Join-Path $env:ProgramFiles 'V2rayN Kill Switch\KillSwitch.Recovery.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+              (Join-Path $env:ProgramFiles 'VPN Kill Switch\KillSwitch.Recovery.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrator')
 if ($recovery -and $isAdmin) {
     $status = & $recovery status | Out-String

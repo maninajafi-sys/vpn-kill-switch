@@ -1,4 +1,4 @@
-# V2rayN Kill Switch
+# VPN Kill Switch
 
 Kill Switch سیستمی و **Fail-Closed** برای v2rayN روی Windows 10/11، مبتنی بر Windows Filtering Platform (WFP).
 
@@ -49,8 +49,8 @@ dotnet test
 .\install.ps1
 ```
 
-- در `C:\Program Files\V2rayN Kill Switch` نصب می‌شود. سرویس `V2rayNKillSwitch` با شروع خودکار، وابسته به BFE و Restart خودکار هنگام خطا ثبت می‌شود.
-- میان‌برها در منوی Start: **V2rayN Kill Switch** و **Emergency Recovery**.
+- در `C:\Program Files\VPN Kill Switch` نصب می‌شود. سرویس `VPNKillSwitch` با شروع خودکار، وابسته به BFE و Restart خودکار هنگام خطا ثبت می‌شود.
+- میان‌برها در منوی Start: **VPN Kill Switch** و **Emergency Recovery**.
 - Kill Switch خودکار روشن **نمی‌شود**. داشبورد را باز کنید و سوئیچ را روشن کنید.
 
 ## استفاده
@@ -80,7 +80,7 @@ dotnet test
 اگر اینترنت برنمی‌گردد: منوی Start ⇐ **Emergency Recovery**، یا با دسترسی Admin:
 
 ```powershell
-& "C:\Program Files\V2rayN Kill Switch\KillSwitch.Recovery.exe" purge
+& "C:\Program Files\VPN Kill Switch\KillSwitch.Recovery.exe" purge
 ```
 
 راهنمای کامل و کدهای خروج: [docs/RECOVERY.md](docs/RECOVERY.md)
@@ -98,7 +98,7 @@ dotnet test
 ## حذف
 
 ```powershell
-& "C:\Program Files\V2rayN Kill Switch\uninstall.ps1"
+& "C:\Program Files\VPN Kill Switch\uninstall.ps1"
 ```
 
 اول فیلترها را با تأیید حذف می‌کند. اگر حذف تأیید نشود، هیچ فایلی (از جمله Recovery) پاک نمی‌شود. با `-RemoveData` تنظیمات و لاگ‌ها هم حذف می‌شوند.

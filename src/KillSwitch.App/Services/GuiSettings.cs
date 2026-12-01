@@ -21,7 +21,7 @@ public sealed record GuiSettings
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
     private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "V2rayNKillSwitch", "gui.json");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VPNKillSwitch", "gui.json");
 
     public static GuiSettings Load()
     {
@@ -46,7 +46,7 @@ public sealed record GuiSettings
 public static class StartupRegistration
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "V2rayNKillSwitch";
+    private const string ValueName = "VPNKillSwitch";
 
     public static bool IsEnabled()
     {

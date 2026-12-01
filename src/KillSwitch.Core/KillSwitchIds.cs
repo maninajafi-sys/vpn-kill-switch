@@ -11,9 +11,9 @@ public static class KillSwitchIds
 
     public const ushort SubLayerWeight = 0xFFFF;
 
-    public const string ProductName = "V2rayN Kill Switch";
-    public const string ServiceName = "V2rayNKillSwitch";
+    public const string ProductName = "VPN Kill Switch";
+    public const string ServiceName = "VPNKillSwitch";
 
     public static string DataDirectory =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "V2rayNKillSwitch");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "VPNKillSwitch");
 }

@@ -252,7 +252,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 ServiceReachable = false;
                 Kind = StatusKind.Error;
                 Headline = "SERVICE NOT REACHABLE";
-                Subline = "If protection was ON, direct internet stays blocked by the firewall. Start the V2rayNKillSwitch service, or use KillSwitch.Recovery.";
+                Subline = "If protection was ON, direct internet stays blocked by the firewall. Start the VPNKillSwitch service, or use KillSwitch.Recovery.";
             }
         }
         finally

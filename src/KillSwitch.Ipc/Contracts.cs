@@ -5,7 +5,7 @@ namespace KillSwitch.Ipc;
 
 public static class PipeNames
 {
-    public const string Control = "V2rayNKillSwitch.Control";
+    public const string Control = "VPNKillSwitch.Control";
 }
 
 public enum IpcCommand { GetStatus, Enable, Disable, GetSettings, UpdateSettings, SetGhostMode, RefreshPublicIp }

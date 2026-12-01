@@ -6,7 +6,7 @@ using KillSwitch.Wfp;
 using KillSwitch.Wfp.Engine;
 using Microsoft.Extensions.Logging;
 
-// Emergency recovery for V2rayN Kill Switch.
+// Emergency recovery for VPN Kill Switch.
 // Touches ONLY WFP objects with this product's provider/sublayer GUIDs.
 // Never modifies Windows Defender Firewall rules or filters of any other software.
 

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds, tests and publishes V2rayN Kill Switch into one self-contained folder.
+    Builds, tests and publishes VPN Kill Switch into one self-contained folder.
 .DESCRIPTION
     Output (default artifacts\publish):
       KillSwitch.Service.exe   Windows service (self-contained, single file)

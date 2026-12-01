@@ -10,8 +10,8 @@ namespace KillSwitch.App;
 
 public partial class App : Application
 {
-    private const string InstanceMutexName = @"Local\V2rayNKillSwitch.App";
-    private const string ShowEventName = @"Local\V2rayNKillSwitch.App.Show";
+    private const string InstanceMutexName = @"Local\VPNKillSwitch.App";
+    private const string ShowEventName = @"Local\VPNKillSwitch.App.Show";
 
     private Mutex? _instanceMutex;
     private EventWaitHandle? _showEvent;

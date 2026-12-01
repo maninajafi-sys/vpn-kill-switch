@@ -59,7 +59,7 @@ Permit یکسان دوباره نصب نمی‌شود (مقایسه کلید ف�
 
 ## ۷. IPC
 
-- Named Pipe `V2rayNKillSwitch.Control`، پیام‌های JSON با پیشوند طول (حداکثر ۱ مگابایت).
+- Named Pipe `VPNKillSwitch.Control`، پیام‌های JSON با پیشوند طول (حداکثر ۱ مگابایت).
 - ACL: `NETWORK` ممنوع (دسترسی از راه دور)، SYSTEM و Administrators کامل، Interactive Users خواندن و نوشتن.
 - هویت کلاینت برای هر درخواست با `RunAsClient` خوانده می‌شود و همراه هر ON/OFF ثبت می‌شود.
 - با `RequireAdminForDisable=true` فقط Administrator می‌تواند OFF کند.
