@@ -84,10 +84,16 @@ internal sealed class PipeServer(ProtectionEngine engine, SecurityLog log, Setti
                 result = await engine.EnableAsync(user, ct);
                 break;
             case IpcCommand.SetGhostMode:
-                if (request.GhostEnable) ghost.Enable(request.GhostAlignTimeZone, ipMonitor.Current?.TimeZone, user);
-                // Exit location unknown yet: check the IP now instead of waiting for the next 60 s cycle.
-                if (request.GhostEnable && request.GhostAlignTimeZone && ipMonitor.Current?.TimeZone is null) ipHost.RefreshNow();
-                else ghost.Disable(user);
+                if (request.GhostEnable)
+                {
+                    ghost.Enable(request.GhostAlignTimeZone, ipMonitor.Current?.TimeZone, user);
+                    // Exit location unknown yet: check the IP now instead of waiting for the next 60 s cycle.
+                    if (request.GhostAlignTimeZone && ipMonitor.Current?.TimeZone is null) ipHost.RefreshNow();
+                }
+                else
+                {
+                    ghost.Disable(user);
+                }
                 break;
             case IpcCommand.RefreshPublicIp:
                 ipHost.RefreshNow();

@@ -99,7 +99,7 @@
                     </Border>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <Image Source="/Assets/app.ico" Width="40" Height="40" Margin="0,0,14,0"/>
+                    <Image Source="/Assets/app.png" Width="40" Height="40" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="VPN Kill Switch" Foreground="White" FontSize="22" FontWeight="SemiBold"/>

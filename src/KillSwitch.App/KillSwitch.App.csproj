@@ -11,6 +11,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
+    <!-- 256 px frame of app.ico: WPF scales a single high-res bitmap sharply, unlike an .ico (picks a small frame). -->
+    <Resource Include="Assets\app.png" />
   </ItemGroup>
   <ItemGroup>
     <!-- WinForms is only used for the tray icon; avoid ambiguous global usings with WPF. -->
