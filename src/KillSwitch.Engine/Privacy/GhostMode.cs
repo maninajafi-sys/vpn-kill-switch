@@ -64,6 +64,9 @@ public sealed class WindowsTimeZoneAccess : ITimeZoneAccess
         })!;
         p.WaitForExit(10_000);
         if (p.ExitCode != 0) throw new InvalidOperationException($"tzutil failed with {p.ExitCode}.");
+        // TimeZoneInfo.Local is cached per process; without this the service keeps reporting the old zone
+        // (the dashboard showed "Mismatch" although the clock had already changed).
+        TimeZoneInfo.ClearCachedData();
     }
 }
 

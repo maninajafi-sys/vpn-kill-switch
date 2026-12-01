@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _vm = vm;
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.ShowLog)) SlideLog(vm.ShowLog); };
         _exitDashboard = exitDashboard;
         _turnOffAndExit = turnOffAndExit;
         DataContext = vm;
@@ -118,5 +119,28 @@ public partial class MainWindow : Window
         public event EventHandler? CanExecuteChanged { add { } remove { } }
         public bool CanExecute(object? parameter) => true;
         public void Execute(object? parameter) => action();
+    }
+
+    /// <summary>Slides between the dashboard and the full-height security log page.</summary>
+    private void SlideLog(bool show)
+    {
+        var width = Math.Max(ContentHost.ActualWidth, 1);
+        var dash = (System.Windows.Media.TranslateTransform)DashboardPanel.RenderTransform;
+        var log = (System.Windows.Media.TranslateTransform)LogPanel.RenderTransform;
+        DashboardPanel.Visibility = Visibility.Visible;
+        LogPanel.Visibility = Visibility.Visible;
+
+        var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseInOut };
+        var duration = TimeSpan.FromMilliseconds(320);
+        var dashAnim = new System.Windows.Media.Animation.DoubleAnimation(show ? 0 : -width, show ? -width : 0, duration) { EasingFunction = ease };
+        var logAnim = new System.Windows.Media.Animation.DoubleAnimation(show ? width : 0, show ? 0 : width, duration) { EasingFunction = ease };
+        logAnim.Completed += (_, _) =>
+        {
+            // Keep only the visible page in the layout/tab order once the slide has finished.
+            if (_vm.ShowLog) DashboardPanel.Visibility = Visibility.Collapsed;
+            else LogPanel.Visibility = Visibility.Collapsed;
+        };
+        dash.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, dashAnim);
+        log.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, logAnim);
     }
 }

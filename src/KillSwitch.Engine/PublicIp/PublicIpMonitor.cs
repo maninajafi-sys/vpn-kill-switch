@@ -33,6 +33,14 @@ public sealed class HttpPublicIpSource(TimeProvider? time = null) : IPublicIpSou
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException) { }
 
+        // Second geo source: without a location the time zone cannot be checked or aligned.
+        try
+        {
+            var json = await client.GetStringAsync("https://ipapi.co/json/", ct);
+            if (ParseIpApi(json, _time.GetUtcNow()) is { } obs) return obs;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException) { }
+
         try
         {
             var text = (await client.GetStringAsync("https://api.ipify.org", ct)).Trim();
@@ -54,6 +62,17 @@ public sealed class HttpPublicIpSource(TimeProvider? time = null) : IPublicIpSou
         var tz = r.TryGetProperty("timezone", out var t) && t.ValueKind == JsonValueKind.Object ? S(t, "id") : null;
         var org = r.TryGetProperty("connection", out var c) && c.ValueKind == JsonValueKind.Object ? S(c, "org") ?? S(c, "isp") : null;
         return new IpObservation(now, ip, S(r, "country"), S(r, "city"), tz, org);
+    }
+
+    /// <summary>ipapi.co format: flat object with country_name, city, timezone, org; "error": true on failure.</summary>
+    internal static IpObservation? ParseIpApi(string json, DateTimeOffset now)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var r = doc.RootElement;
+        if (r.TryGetProperty("error", out var err) && err.ValueKind == JsonValueKind.True) return null;
+        if (!r.TryGetProperty("ip", out var ipEl) || !IPAddress.TryParse(ipEl.GetString(), out var ip)) return null;
+        static string? S(JsonElement e, string n) => e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+        return new IpObservation(now, ip, S(r, "country_name"), S(r, "city"), S(r, "timezone"), S(r, "org"));
     }
 }
 

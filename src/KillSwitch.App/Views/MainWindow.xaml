@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:KillSwitch.App.Views"
         xmlns:app="clr-namespace:KillSwitch.App"
-        Title="VPN Kill Switch" Width="1180" SizeToContent="Height" MinWidth="980" MinHeight="560"
+        Title="VPN Kill Switch" Width="1190" Height="765" MinWidth="980" MinHeight="600"
         Icon="/Assets/app.ico" WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <Style x:Key="StatusPill" TargetType="Border">
@@ -71,18 +71,7 @@
                             <TextBlock Foreground="White" Text="{Binding PublicIp}"/>
                         </StackPanel>
                     </Border>
-                    <Button Command="{Binding ToggleLogCommand}" Cursor="Hand" ToolTip="Show / hide the security log" Margin="0">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border Style="{StaticResource Pill}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Style="{StaticResource IconGlyph}" FontSize="12" Text="&#xE9F9;" Foreground="White" Margin="0,0,6,0"/>
-                                        <TextBlock Foreground="White" Text="Security log"/>
-                                    </StackPanel>
-                                </Border>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
+
                     <Border Style="{StaticResource Pill}">
                         <TextBlock Foreground="White">
                             <TextBlock.Style>
@@ -97,6 +86,37 @@
                             </TextBlock.Style>
                         </TextBlock>
                     </Border>
+                    <!-- Action button (not an info pill): solid, raised, with an arrow; "selected" while the log page is open. -->
+                    <Button Command="{Binding ToggleLogCommand}" Cursor="Hand" ToolTip="Show / hide the security log" Margin="14,0,0,0" VerticalAlignment="Center" FocusVisualStyle="{x:Null}"
+                            AutomationProperties.Name="Security log">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" CornerRadius="10" Padding="14,7" Background="White" BorderThickness="0"
+                                        TextElement.Foreground="{StaticResource Accent}">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.25" Color="#1E1B4B"/>
+                                    </Border.Effect>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource IconGlyph}" FontSize="13" Text="&#xE9F9;" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                   Foreground="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}"/>
+                                        <TextBlock Text="Security log" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="Arrow" Style="{StaticResource IconGlyph}" FontSize="10" Text="&#xE76C;" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                   Foreground="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}"/>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#EEF2FF"/>
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding ShowLog}" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource Accent}"/>
+                                        <Setter TargetName="Bd" Property="TextElement.Foreground" Value="White"/>
+                                        <Setter TargetName="Arrow" Property="Text" Value="&#xE711;"/>
+                                    </DataTrigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Image Source="/Assets/app.png" Width="40" Height="40" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -111,7 +131,10 @@
             </DockPanel>
         </Border>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <!-- Content: dashboard and security log slide horizontally inside one clipped host. -->
+        <Grid x:Name="ContentHost" ClipToBounds="True">
+        <ScrollViewer x:Name="DashboardPanel" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer.RenderTransform><TranslateTransform/></ScrollViewer.RenderTransform>
             <Grid Margin="16,12,16,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -327,17 +350,22 @@
                     </Border>
                 </Grid>
 
-                <!-- Security log (hidden until requested) -->
-                <Border Grid.Row="3" Style="{StaticResource CardBorder}" Visibility="{Binding ShowLog, Converter={StaticResource BoolToVis}}">
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Security log page: fills the whole content area, list scrolls on its own. -->
+        <Border x:Name="LogPanel" Style="{StaticResource CardBorder}" Margin="24,20,24,24" Visibility="Collapsed">
+            <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                 <ComboBox Width="170" ItemsSource="{Binding SeverityFilters}" SelectedIndex="{Binding SeverityFilterIndex}" Margin="4"/>
                                 <Button Content="Copy" Command="{Binding CopyLogCommand}"/>
                             </StackPanel>
+                            <Button DockPanel.Dock="Left" Style="{StaticResource LinkButton}" Command="{Binding ToggleLogCommand}" VerticalAlignment="Center" Margin="0,0,16,0" ToolTip="Back to the dashboard" Content="&#x2190;  Back" FontSize="14"/>
                             <TextBlock Text="SECURITY LOG" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0"/>
                         </DockPanel>
-                        <ListView ItemsSource="{Binding EventsView}" BorderThickness="0" Height="240" VirtualizingPanel.IsVirtualizing="True">
+                        <ListView ItemsSource="{Binding EventsView}" BorderThickness="0" VirtualizingPanel.IsVirtualizing="True" ScrollViewer.VerticalScrollBarVisibility="Auto">
                             <ListView.View>
                                 <GridView>
                                     <GridViewColumn Header="Time" Width="140" DisplayMemberBinding="{Binding Time}"/>
@@ -370,8 +398,7 @@
                             </ListView.View>
                         </ListView>
                     </DockPanel>
-                </Border>
-            </Grid>
-        </ScrollViewer>
+        </Border>
+        </Grid>
     </DockPanel>
 </Window>

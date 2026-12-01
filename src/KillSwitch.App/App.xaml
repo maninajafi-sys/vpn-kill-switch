@@ -72,8 +72,9 @@
 
         <Style x:Key="Pill" TargetType="Border">
             <Setter Property="CornerRadius" Value="11"/>
-            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="Padding" Value="14,6"/>
             <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Background" Value="#33FFFFFF"/>
         </Style>
 

@@ -99,6 +99,18 @@ public class GenericVpnAndPrivacyTests
     }
 
     [Fact]
+    public void Parses_ipapi_fallback_response()
+    {
+        var obs = HttpPublicIpSource.ParseIpApi("""
+            {"ip":"46.4.79.184","city":"Falkenstein","country_name":"Germany","timezone":"Europe/Berlin","org":"Hetzner Online GmbH"}
+            """, DateTimeOffset.UtcNow);
+        Assert.Equal("46.4.79.184", obs!.Address.ToString());
+        Assert.Equal("Europe/Berlin", obs.TimeZone);
+        Assert.Equal("Germany", obs.Country);
+        Assert.Null(HttpPublicIpSource.ParseIpApi("""{"error":true,"reason":"RateLimited"}""", DateTimeOffset.UtcNow));
+    }
+
+    [Fact]
     public void Parses_ipwhois_response()
     {
         var obs = HttpPublicIpSource.Parse("""
